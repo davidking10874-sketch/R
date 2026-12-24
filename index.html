@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>בית ספר אישי — אפליקציית הלמידה</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #162032;
+      --surface-2: #1f2d45;
+      --border: #2e3f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      margin: -12px -14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .brand span {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .pill.points {
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .pill.streak {
+      color: #fb923c;
+      border-color: rgba(249, 115, 22, 0.4);
+      background: rgba(249, 115, 22, 0.12);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: var(--primary-hover); }
+    .btn.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn.accent { background: var(--accent); color: #052e16; }
+    .btn.warn { background: var(--warn); color: #451a03; }
+    .btn.danger { background: var(--danger); }
+    .btn.purple { background: var(--purple); }
+    .btn.sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; }
+    .btn.block { width: 100%; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .view { display: none; animation: fadeIn 0.18s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .nav-btn.active { color: #60a5fa; background: rgba(59, 130, 246, 0.15); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+    .badge.green { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .badge.amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge.purple { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; }
+
+    .video-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .video-thumb {
+      width: 86px;
+      height: 62px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e3a8a, #581c87);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .video-info { flex: 1; min-width: 0; }
+    .video-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; }
+
+    .slide-stage {
+      background: linear-gradient(160deg, #0f172a, #1e293b);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 18px 14px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .slide-stage h3 { margin: 0 0 8px; color: #60a5fa; font-size: 1.15rem; }
+    .slide-stage p { margin: 0; font-size: 0.98rem; line-height: 1.65; color: #f1f5f9; }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: right;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .quiz-option.correct { border-color: var(--accent); background: rgba(16, 185, 129, 0.2); color: #a7f3d0; }
+    .quiz-option.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.18); color: #fecaca; }
+
+    .flashcard {
+      background: linear-gradient(135deg, #1f2d45, #273449);
+      border: 1px solid var(--primary);
+      border-radius: 18px;
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      user-select: none;
+    }
+    .flashcard .big { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    .flashcard .sub { color: var(--muted); font-size: 0.84rem; }
+
+    .timer-display {
+      font-size: 2.1rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0 10px;
+      color: #60a5fa;
+    }
+
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .shop-item:last-child { border-bottom: none; }
+    .shop-item-name { font-weight: 700; font-size: 0.9rem; }
+    .shop-item-cat { font-size: 0.74rem; color: var(--muted); }
+
+    .filter-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .toast.show { display: block; }
+
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+    }
+    .mistake-item {
+      background: var(--bg);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>בית ספר אישי</h1>
+        <span>סרטוני למידה • בחנים • חנות נקודות</span>
+      </div>
+      <div class="stats-row">
+        <div class="pill streak" title="רצף ימים">🔥 <span id="stat-streak">3</span></div>
+        <div class="pill points" title="יתרת נקודות">🪙 <span id="stat-points">45</span></div>
+      </div>
+    </header>
+
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div class="card-title">
+          <span>מצב התחלה מהיר</span>
+          <span class="badge green" id="skip-badge">דלג על שאלה: 0</span>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">
+          הכל שמור אצלך במכשיר. בחר מצב התחלה מהיר או פתח את סרטוני השיעור.
+        </div>
+        <div class="grid-2">
+          <button class="btn accent" onclick="startQuickTimer(2, 'התחלה ב-2 דקות')">⚡ התחלה ב-2 דקות</button>
+          <button class="btn purple" onclick="startQuickTimer(5, '5 דקות פנויות')">🚌 5 דקות פנויות</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⏱️ טיימר ריכוז</span>
+          <span class="badge" id="timer-mode-label">מוכן</span>
+        </div>
+        <div class="timer-display" id="timer-display">25:00</div>
+        <div class="grid-3">
+          <button class="btn sm" onclick="toggleTimer()" id="timer-toggle-btn">הפעל</button>
+          <button class="btn secondary sm" onclick="resetTimer(25)">25 דק׳</button>
+          <button class="btn secondary sm" onclick="resetTimer(10)">10 דק׳ (קיצור)</button>
+        </div>
+        <div class="muted" style="margin-top:8px; font-size:0.75rem;">
+          הערה: אפליקציית דפדפן (PWA) לא יכולה לחסום אפליקציות אחרות בטלפון ישירות — מומלץ להשתמש ב"מצב ריכוז / זמן מסך" המובנה במכשיר.
+        </div>
+      </div>
+
+      <div class="card" style="border-color: rgba(245,158,11,0.5);">
+        <div class="card-title">
+          <span>📢 מבחנים ובחני פתע</span>
+          <span class="badge amber">בונוס גבוה</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">
+          מבחן מתוכנן מעניק הרבה יותר נקודות מבוחן פתע — לפי הציון, רמת הקושי והנושא.
+        </div>
+        <div class="grid-2">
+          <button class="btn warn sm" onclick="openQuiz('english_exam', 'מבחן מסכם באנגלית (מתוכנן)', 'exam')">התחל מבחן אנגלית</button>
+          <button class="btn secondary sm" onclick="openSurpriseQuiz()">🎲 בוחן פתע עכשיו</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🛡️ עדכון ללא הורדת נקודות</span></div>
+        <button class="btn secondary block sm" onclick="markDayExcused()">היום אני לא יכול לעשות שיעור (ללא הורדת נקודות)</button>
+      </div>
+    </section>
+
+    <section id="view-lessons" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🎬 סרטוני שיעור והרצאות</span>
+          <span class="badge purple">למידה חזותית</span>
+        </div>
+        <div class="muted" style="margin-bottom:10px;">
+          בחר נושא כדי לצפות ב<strong>מצגת-סרטון אינטראקטיבית</strong> עם רצף שקופיות והקראה קולית, או לפתוח חיפוש סרטון ביוטיוב.
+        </div>
+        <div id="video-lessons-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🗂️ כרטיסיות בזק (Flashcards)</span>
+          <span class="badge" id="fc-counter">1 / 9</span>
+        </div>
+        <div class="filter-row">
+          <button class="chip active" onclick="setFlashcardDeck('morse', this)">קוד מורס</button>
+          <button class="chip" onclick="setFlashcardDeck('verbs', this)">פעלים חריגים</button>
+          <button class="chip" onclick="setFlashcardDeck('vocab', this)">אוצר מילים</button>
+        </div>
+        <div class="flashcard" onclick="flipFlashcard()">
+          <div class="big" id="fc-front">.</div>
+          <div class="sub" id="fc-back">לחץ להפוך כרטיסייה</div>
+        </div>
+        <div class="grid-2">
+          <button class="btn secondary sm" onclick="prevFlashcard()">הקודם</button>
+          <button class="btn sm" onclick="nextFlashcard()">הבא</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-quizzes" class="view">
+      <div class="card">
+        <div class="card-title"><span>📝 שאלונים, בחני פתע ומבחנים</span></div>
+        <div class="muted" style="margin-bottom:10px;">
+          השאלונים נפתחים בחלון נפרד כדי שלא תוכל להציץ בתשובות.
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn sm" onclick="openQuiz('morse_quiz', 'שאלון קוד מורס (8 אותיות)', 'quiz')">שאלון מורס</button>
+          <button class="btn sm" onclick="openQuiz('english_quiz', 'שאלון אנגלית (Past Simple)', 'quiz')">שאלון אנגלית</button>
+          <button class="btn sm" onclick="openQuiz('math_quiz', 'שאלון מתמטיקה (כיתה ח׳)', 'quiz')">שאלון מתמטיקה</button>
+          <button class="btn purple sm" onclick="openSurpriseQuiz()">🎲 בוחן פתע</button>
+        </div>
+        <button class="btn warn block sm" onclick="openQuiz('english_exam', 'מבחן מסכם באנגלית (מתוכנן)', 'exam')">🏆 מבחן מתוכנן באנגלית (בונוס גבוה)</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔁 מעקב טעויות לחזרה</span>
+          <button class="btn secondary sm" onclick="clearMistakes()">נקה הכל</button>
+        </div>
+        <div id="mistakes-list"></div>
+      </div>
+    </section>
+
+    <section id="view-shop" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>🛒 חנות הפרסים</span>
+          <span class="badge amber">יתרה: <span id="shop-points">45</span> נק׳</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">
+          לא ניתן לרכוש פריטים כשאין מספיק נקודות. מימוש פינוקים וזמן מסך — בתיאום עם ההורים.
+        </div>
+        <div class="filter-row">
+          <button class="chip active" onclick="filterShop('הכל', this)">הכל</button>
+          <button class="chip" onclick="filterShop('זמן מסך', this)">זמן מסך</button>
+          <button class="chip" onclick="filterShop('הטבות', this)">הטבות למידה</button>
+          <button class="chip" onclick="filterShop('פינוקים', this)">פינוקים ומתוקים</button>
+          <button class="chip" onclick="filterShop('בילויים', this)">בילויים</button>
+        </div>
+        <div id="shop-items"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>➕ הוספת פריט חדש לחנות</span></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>שם הפריט</label>
+            <input id="new-item-name" placeholder="למשל: אייס קפה" />
+          </div>
+          <div>
+            <label>מחיר (נקודות)</label>
+            <input id="new-item-price" type="number" min="1" placeholder="25" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>קטגוריה</label>
+          <select id="new-item-cat">
+            <option value="פינוקים">פינוקים ומתוקים</option>
+            <option value="זמן מסך">זמן מסך</option>
+            <option value="הטבות">הטבות למידה</option>
+            <option value="בילויים">בילויים</option>
+          </select>
+        </div>
+        <button class="btn accent block sm" onclick="addShopItem()">הוסף לחנות</button>
+      </div>
+    </section>
+
+    <section id="view-schedule" class="view">
+      <div class="card">
+        <div class="card-title"><span>📅 מערכת שעות והסעות</span></div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>יום</label>
+            <select id="sched-day">
+              <option>ראשון</option><option>שני</option><option>שלישי</option>
+              <option>רביעי</option><option>חמישי</option><option>שישי</option>
+            </select>
+          </div>
+          <div>
+            <label>שעה</label>
+            <input id="sched-time" type="time" value="17:00" />
+          </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label>מקצוע / הערה</label>
+          <input id="sched-subject" placeholder="למשל: אנגלית / מתמטיקה" />
+        </div>
+        <button class="btn block sm" onclick="addScheduleRow()">הוסף למערכת</button>
+        <div class="divider"></div>
+        <div id="schedule-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚙️ הגדרות</span></div>
+        <div class="grid-2">
+          <button class="btn secondary sm" onclick="requestNotifications()">🔔 הפעל התראות</button>
+          <button class="btn danger sm" onclick="resetAllData()">אפס נתונים</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="player-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title">
+        <span id="player-title">שיעור וידאו</span>
+        <button class="btn secondary sm" onclick="closePlayer()">סגור</button>
+      </div>
+      <div class="progress-bar"><div id="player-progress" class="progress-fill"></div></div>
+      <div class="muted" id="player-step-label" style="text-align:center;">שקופית 1 מתוך 1</div>
+
+      <div class="slide-stage">
+        <h3 id="slide-heading">כותרת</h3>
+        <p id="slide-text">תוכן השקופית</p>
+        <div style="margin-top:14px; display:flex; gap:8px; justify-content:center;">
+          <button class="btn purple sm" onclick="speakCurrentSlide()">🔊 הקרא שקופית</button>
+          <button class="btn secondary sm" onclick="stopSpeech()">⏹️ עצור קול</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:10px;">
+        <button class="btn secondary sm" onclick="prevSlide()">הקודם</button>
+        <button class="btn accent sm" id="autoplay-btn" onclick="toggleAutoPlay()">▶ הפעל רצף</button>
+        <button class="btn sm" onclick="nextSlide()">הבא</button>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn warn sm" id="player-yt-btn">📺 חפש ביוטיוב</button>
+        <button class="btn sm" id="player-quiz-btn">📝 שאלון סוף שיעור</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quiz-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="card-title">
+        <span id="quiz-modal-title">שאלון</span>
+        <button class="btn secondary sm" onclick="closeModal('quiz-modal')">יציאה</button>
+      </div>
+      <div id="quiz-meta" class="muted" style="margin-bottom:8px;"></div>
+      <div id="quiz-body"></div>
+      <div id="quiz-footer" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchView('home', this)">
+      <span class="ico">🏠</span><span>בית</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('lessons', this)">
+      <span class="ico">🎬</span><span>סרטונים</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('quizzes', this)">
+      <span class="ico">📝</span><span>בחנים</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('shop', this)">
+      <span class="ico">🛒</span><span>חנות</span>
+    </button>
+    <button class="nav-btn" onclick="switchView('schedule', this)">
+      <span class="ico">📅</span><span>מערכת</span>
+    </button>
+  </nav>
+
+  <script>
+    const DEFAULT_SHOP = [
+      { id: 1, name: "גלידונית אחת (מתוך חבילת 60 פרווה)", price: 4, cat: "פינוקים" },
+      { id: 2, name: "חמצוץ", price: 10, cat: "פינוקים" },
+      { id: 3, name: "סוכריה על מקל", price: 12, cat: "פינוקים" },
+      { id: 4, name: "תוספת זמן מסך — חצי שעה", price: 15, cat: "זמן מסך" },
+      { id: 5, name: "טרופית", price: 16, cat: "פינוקים" },
+      { id: 6, name: "דלג על שאלה אחת", price: 20, cat: "הטבות", isSkip: true },
+      { id: 7, name: "ברד קטן", price: 20, cat: "פינוקים" },
+      { id: 8, name: "שורה של שוקולד פרה (4 ריבועים קטנים)", price: 20, cat: "פינוקים" },
+      { id: 9, name: "ממתק טט ברולה", price: 22, cat: "פינוקים" },
+      { id: 10, name: "ברד בינוני", price: 25, cat: "פינוקים" },
+      { id: 11, name: "מקופלת", price: 26, cat: "פינוקים" },
+      { id: 12, name: "פחית תות-בננה", price: 28, cat: "פינוקים" },
+      { id: 13, name: "מאפה אצבע שוקולד", price: 28, cat: "פינוקים" },
+      { id: 14, name: "כיף כף", price: 28, cat: "פינוקים" },
+      { id: 15, name: "תוספת זמן מסך — שעה", price: 28, cat: "זמן מסך" },
+      { id: 16, name: "פסק זמן (רגיל)", price: 30, cat: "פינוקים" },
+      { id: 17, name: "ברד גדול", price: 34, cat: "פינוקים" },
+      { id: 18, name: "שתי כפות נוטלה", price: 36, cat: "פינוקים" },
+      { id: 19, name: "דונאטס גדול", price: 38, cat: "פינוקים" },
+      { id: 20, name: "חמצוץ מגולגל ארוך", price: 40, cat: "פינוקים" },
+      { id: 21, name: "עוגיה ענקית", price: 40, cat: "פינוקים" },
+      { id: 22, name: "תוספת זמן מסך — שעה וחצי", price: 40, cat: "זמן מסך" },
+      { id: 23, name: "פסק זמן גדול (4 ריבועים)", price: 44, cat: "פינוקים" },
+      { id: 24, name: "קיצור שיעור", price: 50, cat: "הטבות" },
+      { id: 25, name: "שקית גדולה של דובונים וממתקים", price: 52, cat: "פינוקים" },
+      { id: 26, name: "תוספת זמן מסך — שעתיים", price: 55, cat: "זמן מסך" },
+      { id: 27, name: "גלידה בסגנון גלידרייה", price: 58, cat: "פינוקים" },
+      { id: 28, name: "לאכול גלידה עם חברים", price: 75, cat: "בילויים" },
+      { id: 29, name: "יום אחד חופש", price: 100, cat: "הטבות" },
+      { id: 30, name: "לאכול המבורגרים עם חברים", price: 210, cat: "בילויים" }
+    ];
+
+    const VIDEO_LESSONS = [
+      {
+        id: "morse",
+        ico: "📡",
+        title: "קוד מורס בעברית — 8 אותיות",
+        sub: "שיעור וידאו-אינטראקטיבי + הקראה • 4 שקופיות",
+        ytQuery: "קוד מורס בעברית לימוד",
+        quizId: "morse_quiz",
+        slides: [
+          { h: "חלק 1: שני סימנים בלבד", p: "נקודה (.) היא צליל קצר. קו (-) הוא צליל ארוך. מפרידים בין אות לאות ברווח קצר." },
+          { h: "חלק 2: ארבע אותיות ראשונות", p: "ו = . (קצר) | ת = - (ארוך) | א = .- (קצר ארוך) | מ = -- (ארוך ארוך)" },
+          { h: "חלק 3: ארבע אותיות נוספות", p: "נ = -. | י = .. | ה = --- | ל = .-.." },
+          { h: "חלק 4: אתגר המילה 'מה'", p: "כדי לכתוב 'מה' מחברים מ׳ (--) וה׳ (---) כך: -- ---." }
+        ]
+      },
+      {
+        id: "english",
+        ico: "🇬🇧",
+        title: "אנגלית כיתה ח׳ — Past Simple",
+        sub: "Was/Were, שלילה ו-19 פעלים חריגים • 4 שקופיות",
+        ytQuery: "Past Simple was were הסבר בעברית כיתה ח",
+        quizId: "english_quiz",
+        slides: [
+          { h: "1. Was / Were בשאלות ומשפטים", p: "יחיד (I, he, she, it) → was / wasn't. רבים (you, we, they) → were / weren't. בשאלה מעבירים לתחילת המשפט: Were you at home?" },
+          { h: "2. משפטי חיוב ושלילה", p: "פועל רגיל בחיוב מקבל ed / d / ied. פועל חריג עובר ל-V2. בשלילה מוסיפים didn't והפועל חוזר ל-V1 (למשל didn't go)." },
+          { h: "3. פעלים חריגים שצריך לאיית", p: "cost→cost, put→put, read→read | begin→began, drink→drank, sit→sat, come→came, win→won, write→wrote, make→made, meet→met, have→had | hear→heard, eat→ate, take→took, tell→told, be→was/were, do→did, go→went." },
+          { h: "4. אוצר מילים חשוב", p: "a lot of (הרבה), enough (מספיק), famous (מפורסם), look for (לחפש), prefer (להעדיף), take care of (לטפל ב-), vacation (חופשה)." }
+        ]
+      },
+      {
+        id: "math",
+        ico: "📐",
+        title: "מתמטיקה כיתה ח׳ — תקציר מרוכז",
+        sub: "אחוזים, יחס, משפט פיתגורס וגלילים • 3 שקופיות",
+        ytQuery: "משפט פיתגורס ונפח גליל כיתה ח",
+        quizId: "math_quiz",
+        slides: [
+          { h: "אחוזים ויחס", p: "עלייה ב-20% היא כפל ב-1.2. ירידה ב-10% היא כפל ב-0.9. ביחס 3:5 מתוך 40 תלמידים מחלקים ל-8 חלקים שווים (5 לכל חלק)." },
+          { h: "משפט פיתגורס", p: "במשולש ישר-זווית: a² + b² = c². לדוגמה ניצבים 7 ו-24 נותנים יתר 25." },
+          { h: "נפח ומעטפת של גליל", p: "נפח גליל: V = π × r² × h. שטח מעטפת: 2 × π × r × h." }
+        ]
+      },
+      {
+        id: "history",
+        ico: "🏛️",
+        title: "היסטוריה — האימפריה העות׳מאנית",
+        sub: "עלייתה, נפילתה והיהודים באימפריה • 2 שקופיות",
+        ytQuery: "האימפריה העותמאנית והיהודים סיכום",
+        quizId: "morse_quiz",
+        slides: [
+          { h: "עליית האימפריה", p: "האימפריה העות׳מאנית שלטה על המזרח התיכון, צפון אפריקה וחלקים מאירופה במשך מאות שנים." },
+          { h: "היהודים באימפריה", p: "מגורשי ספרד וקהילות יהודיות נוספות מצאו בה מקלט ושגשגו במסחר, רפואה וחיי קהילה." }
+        ]
+      }
+    ];
+
+    const QUIZZES = {
+      morse_quiz: [
+        { q: "איזו אות בקוד מורס היא . (נקודה אחת)?", opts: ["ו", "ת", "י", "א"], ans: 0 },
+        { q: "איזו אות בקוד מורס היא -- ?", opts: ["נ", "מ", "ה", "ל"], ans: 1 },
+        { q: "מהו קוד המורס של האות ת?", opts: [".", "-", ".-", "-."], ans: 1 },
+        { q: "מהו קוד המורס של האות ה?", opts: ["..", "---", "--", ".-.."], ans: 1 },
+        { q: "איך כותבים את המילה 'מה' בקוד מורס?", opts: ["-- ---", "-. ..", ".- -", "-- ."], ans: 0 }
+      ],
+      english_quiz: [
+        { q: "_____ you at the party last night?", opts: ["Was", "Were", "Did", "Are"], ans: 1 },
+        { q: "מהי צורת ה-V2 (עבר) של write?", opts: ["writed", "wrote", "written", "wrot"], ans: 1 },
+        { q: "איך הופכים לשלילה: They went to school.", opts: ["They didn't went", "They didn't go", "They wasn't go", "They don't go"], ans: 1 },
+        { q: "מה הפירוש של look for?", opts: ["לראות", "לחפש", "להסתכל למעלה", "לדאוג ל-"], ans: 1 },
+        { q: "מה הפירוש של enough?", opts: ["מספיק", "הרבה", "מפורסם", "חופשה"], ans: 0 }
+      ],
+      english_exam: [
+        { q: "_____ Danny and Ron late to class yesterday?", opts: ["Was", "Were", "Is", "Did"], ans: 1 },
+        { q: "_____ I right about the answer?", opts: ["Were", "Was", "Am", "Do"], ans: 1 },
+        { q: "צורת העבר (V2) של eat:", opts: ["eated", "ate", "eat", "aten"], ans: 1 },
+        { q: "צורת העבר (V2) של meet:", opts: ["meeted", "met", "mat", "meet"], ans: 1 },
+        { q: "צורת העבר (V2) של hear:", opts: ["heared", "heard", "herd", "hear"], ans: 1 },
+        { q: "בחר את המשפט הנכון בשלילה:", opts: ["She didn't ate lunch.", "She didn't eat lunch.", "She wasn't eat lunch.", "She don't eat lunch."], ans: 1 },
+        { q: "מה הפירוש של take care of?", opts: ["לקחת כרטיס", "לטפל ב- / לדאוג ל-", "לחפש", "להעדיף"], ans: 1 },
+        { q: "מה הפירוש של prefer?", opts: ["להצטרף", "להעדיף", "לשנות", "להבין"], ans: 1 }
+      ],
+      math_quiz: [
+        { q: "מחיר 1,000 ש״ח עלה ב-20%. מה המחיר החדש?", opts: ["1,100", "1,200", "1,020", "1,250"], ans: 1 },
+        { q: "בכיתה 40 תלמידים ביחס 3:5 (בנים:בנות). כמה בנות יש?", opts: ["15", "20", "25", "30"], ans: 2 },
+        { q: "משולש ישר-זווית עם ניצבים 7 ו-24. מה אורך היתר?", opts: ["25", "26", "30", "31"], ans: 0 },
+        { q: "גליל ברדיוס 4 וגובה 6. מה נפחו (עם π)?", opts: ["24π", "48π", "96π", "16π"], ans: 2 }
+      ]
+    };
+
+    const FLASHCARDS = {
+      morse: [
+        { f: ".", b: "ו" }, { f: "-", b: "ת" }, { f: ".-", b: "א" }, { f: "--", b: "מ" },
+        { f: "-.", b: "נ" }, { f: "..", b: "י" }, { f: "---", b: "ה" }, { f: ".-..", b: "ל" },
+        { f: "-- ---", b: "מה" }
+      ],
+      verbs: [
+        { f: "write", b: "wrote (לכתוב)" }, { f: "eat", b: "ate (לאכול)" }, { f: "go", b: "went (ללכת)" },
+        { f: "meet", b: "met (לפגוש)" }, { f: "hear", b: "heard (לשמוע)" }, { f: "take", b: "took (לקחת)" },
+        { f: "tell", b: "told (לספר)" }, { f: "win", b: "won (לנצח)" }, { f: "drink", b: "drank (לשתות)" }
+      ],
+      vocab: [
+        { f: "a lot of", b: "הרבה" }, { f: "enough", b: "מספיק" }, { f: "famous", b: "מפורסם" },
+        { f: "look for", b: "לחפש" }, { f: "prefer", b: "להעדיף" }, { f: "take care of", b: "לטפל ב- / לדאוג ל-" },
+        { f: "vacation", b: "חופשה" }, { f: "wonderful", b: "נפלא / נהדר" }
+      ]
+    };
+
+    const STORE_KEY = "personal_school_video_app_v3";
+    let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+      points: 45,
+      streak: 3,
+      skips: 0,
+      shop: DEFAULT_SHOP,
+      mistakes: [],
+      schedule: [
+        { day: "ראשון", time: "17:00", subject: "מתמטיקה — חזרה" },
+        { day: "שני", time: "16:00", subject: "אנגלית — Past Simple" },
+        { day: "שלישי", time: "17:00", subject: "קוד מורס בעברית" }
+      ]
+    };
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      renderStats();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function switchView(name, btn) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (name === "shop") renderShop();
+      if (name === "quizzes") renderMistakes();
+      if (name === "schedule") renderSchedule();
+    }
+
+    function renderStats() {
+      document.getElementById("stat-points").textContent = state.points;
+      document.getElementById("shop-points").textContent = state.points;
+      document.getElementById("stat-streak").textContent = state.streak;
+      document.getElementById("skip-badge").textContent = "דלג על שאלה: " + state.skips;
+    }
+
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${m}:${s}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById("timer-toggle-btn");
+      if (timerInterval) {
+        clearInterval(timerInterval); timerInterval = null;
+        btn.textContent = "המשך";
+        document.getElementById("timer-mode-label").textContent = "מושהה";
+      } else {
+        btn.textContent = "עצור";
+        document.getElementById("timer-mode-label").textContent = "בריכוז";
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+          else {
+            clearInterval(timerInterval); timerInterval = null;
+            btn.textContent = "הפעל";
+            document.getElementById("timer-mode-label").textContent = "הסתיים!";
+            showToast("הטיימר הסתיים! כל הכבוד 🎯");
+          }
+        }, 1000);
+      }
+    }
+    function resetTimer(mins) {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerSeconds = mins * 60;
+      document.getElementById("timer-toggle-btn").textContent = "הפעל";
+      document.getElementById("timer-mode-label").textContent = mins + " דק׳";
+      updateTimerDisplay();
+    }
+    function startQuickTimer(mins, label) {
+      resetTimer(mins);
+      document.getElementById("timer-mode-label").textContent = label;
+      toggleTimer();
+      showToast("התחלנו: " + label);
+    }
+    function markDayExcused() { showToast("סומן בהצלחה — היום ללא הורדת נקודות!"); }
+
+    function renderVideoLessons() {
+      const el = document.getElementById("video-lessons-list");
+      el.innerHTML = VIDEO_LESSONS.map(l => `
+        <div class="video-card">
+          <div class="video-thumb">${l.ico}</div>
+          <div class="video-info">
+            <div class="video-title">${l.title}</div>
+            <div class="muted" style="font-size:0.76rem; margin-bottom:6px;">${l.sub}</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn sm" onclick="openPlayer('${l.id}')">▶ נגן שיעור</button>
+              <a class="btn secondary sm" style="text-decoration:none;" target="_blank" href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.ytQuery)}">יוטיוב</a>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    let currentLesson = null;
+    let slideIdx = 0;
+    let autoPlayTimer = null;
+
+    function openPlayer(id) {
+      currentLesson = VIDEO_LESSONS.find(x => x.id === id);
+      if (!currentLesson) return;
+      slideIdx = 0;
+      document.getElementById("player-title").textContent = currentLesson.title;
+      document.getElementById("player-yt-btn").onclick = () => {
+        window.open("https://www.youtube.com/results?search_query=" + encodeURIComponent(currentLesson.ytQuery), "_blank");
+      };
+      document.getElementById("player-quiz-btn").onclick = () => {
+        closePlayer();
+        openQuiz(currentLesson.quizId, "שאלון סוף שיעור: " + currentLesson.title, "quiz");
+      };
+      document.getElementById("player-modal").classList.add("open");
+      renderSlide();
+    }
+
+    function renderSlide() {
+      const slides = currentLesson.slides;
+      const s = slides[slideIdx];
+      document.getElementById("slide-heading").textContent = s.h;
+      document.getElementById("slide-text").textContent = s.p;
+      document.getElementById("player-step-label").textContent = `שקופית ${slideIdx + 1} מתוך ${slides.length}`;
+      const pct = ((slideIdx + 1) / slides.length) * 100;
+      document.getElementById("player-progress").style.width = pct + "%";
+    }
+
+    function nextSlide() {
+      if (!currentLesson) return;
+      if (slideIdx < currentLesson.slides.length - 1) {
+        slideIdx++;
+        renderSlide();
+      } else {
+        stopAutoPlay();
+        state.points += 3;
+        saveState();
+        showToast("סיימת את שיעור הווידאו! +3 נקודות");
+      }
+    }
+
+    function prevSlide() {
+      if (!currentLesson) return;
+      if (slideIdx > 0) { slideIdx--; renderSlide(); }
+    }
+
+    function toggleAutoPlay() {
+      if (autoPlayTimer) { stopAutoPlay(); return; }
+      document.getElementById("autoplay-btn").textContent = "⏸ עצור רצף";
+      speakCurrentSlide();
+      autoPlayTimer = setInterval(() => {
+        if (slideIdx < currentLesson.slides.length - 1) {
+          slideIdx++;
+          renderSlide();
+          speakCurrentSlide();
+        } else {
+          stopAutoPlay();
+          state.points += 3;
+          saveState();
+          showToast("סיימת את שיעור הווידאו! +3 נקודות");
+        }
+      }, 6500);
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer) { clearInterval(autoPlayTimer); autoPlayTimer = null; }
+      document.getElementById("autoplay-btn").textContent = "▶ הפעל רצף";
+    }
+
+    function speakCurrentSlide() {
+      if (!("speechSynthesis" in window) || !currentLesson) return;
+      window.speechSynthesis.cancel();
+      const s = currentLesson.slides[slideIdx];
+      const u = new SpeechSynthesisUtterance(s.h + ". " + s.p);
+      u.lang = "he-IL";
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function closePlayer() {
+      stopAutoPlay();
+      stopSpeech();
+      document.getElementById("player-modal").classList.remove("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    let fcDeck = "morse", fcIndex = 0, fcFlipped = false;
+    function setFlashcardDeck(deck, btn) {
+      fcDeck = deck; fcIndex = 0; fcFlipped = false;
+      btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderFlashcard();
+    }
+    function renderFlashcard() {
+      const list = FLASHCARDS[fcDeck];
+      const item = list[fcIndex];
+      document.getElementById("fc-counter").textContent = `${fcIndex + 1} / ${list.length}`;
+      document.getElementById("fc-front").textContent = fcFlipped ? item.b : item.f;
+      document.getElementById("fc-back").textContent = fcFlipped ? "לחץ לחזור" : "לחץ להפוך כרטיסייה";
+    }
+    function flipFlashcard() { fcFlipped = !fcFlipped; renderFlashcard(); }
+    function nextFlashcard() { fcIndex = (fcIndex + 1) % FLASHCARDS[fcDeck].length; fcFlipped = false; renderFlashcard(); }
+    function prevFlashcard() { fcIndex = (fcIndex - 1 + FLASHCARDS[fcDeck].length) % FLASHCARDS[fcDeck].length; fcFlipped = false; renderFlashcard(); }
+
+    let activeQuiz = null, qIdx = 0, qScore = 0, qType = "quiz";
+    function openSurpriseQuiz() {
+      const pool = ["morse_quiz", "english_quiz", "math_quiz"];
+      openQuiz(pool[Math.floor(Math.random() * pool.length)], "🎲 בוחן פתע!", "surprise");
+    }
+    function openQuiz(quizId, title, type) {
+      activeQuiz = QUIZZES[quizId];
+      qIdx = 0; qScore = 0; qType = type;
+      document.getElementById("quiz-modal-title").textContent = title;
+      document.getElementById("quiz-modal").classList.add("open");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      const body = document.getElementById("quiz-body");
+      const footer = document.getElementById("quiz-footer");
+      const meta = document.getElementById("quiz-meta");
+      if (qIdx >= activeQuiz.length) {
+        const pct = Math.round((qScore / activeQuiz.length) * 100);
+        const reward = qType === "exam"
+          ? (pct >= 90 ? 25 : pct >= 75 ? 16 : pct >= 60 ? 10 : 4)
+          : qType === "surprise"
+          ? (pct >= 80 ? 8 : pct >= 50 ? 4 : 2)
+          : (pct >= 80 ? 5 : pct >= 50 ? 3 : 1);
+        state.points += reward;
+        saveState();
+        meta.textContent = "הסתיים!";
+        body.innerHTML = `
+          <div style="text-align:center; padding:16px 0;">
+            <div style="font-size:2rem; font-weight:800; color:#6ee7b7;">${pct}%</div>
+            <div style="margin:6px 0;">ענית נכון על ${qScore} מתוך ${activeQuiz.length}</div>
+            <div class="badge amber" style="font-size:0.9rem;">+${reward} נקודות נוספו ליתרה!</div>
+          </div>`;
+        footer.innerHTML = `<button class="btn block" onclick="closeModal('quiz-modal')">סגור</button>`;
+        return;
+      }
+      const item = activeQuiz[qIdx];
+      meta.textContent = `שאלה ${qIdx + 1} מתוך ${activeQuiz.length}`;
+      body.innerHTML = `
+        <div style="font-weight:700; font-size:1rem; margin-bottom:10px;">${item.q}</div>
+        ${item.opts.map((o, i) => `<button class="quiz-option" onclick="answerQuestion(${i}, this)">${o}</button>`).join("")}`;
+      footer.innerHTML = state.skips > 0
+        ? `<button class="btn warn sm block" onclick="useSkip()">השתמש ב״דלג על שאלה״ (נותרו ${state.skips})</button>`
+        : "";
+    }
+    function useSkip() {
+      if (state.skips <= 0) return;
+      state.skips--; qScore++; qIdx++;
+      saveState(); showToast("דילגת על שאלה בהצלחה!"); renderQuestion();
+    }
+    function answerQuestion(chosen, btn) {
+      const item = activeQuiz[qIdx];
+      const opts = document.querySelectorAll("#quiz-body .quiz-option");
+      opts.forEach(b => b.disabled = true);
+      if (chosen === item.ans) { btn.classList.add("correct"); qScore++; }
+      else {
+        btn.classList.add("wrong");
+        opts[item.ans].classList.add("correct");
+        state.mistakes.unshift({ q: item.q, a: item.opts[item.ans] });
+        if (state.mistakes.length > 25) state.mistakes.pop();
+        saveState();
+      }
+      setTimeout(() => { qIdx++; renderQuestion(); }, 750);
+    }
+    function renderMistakes() {
+      const el = document.getElementById("mistakes-list");
+      el.innerHTML = state.mistakes.length
+        ? state.mistakes.map(m => `<div class="mistake-item"><div><strong>שאלה:</strong> ${m.q}</div><div style="color:#6ee7b7;"><strong>תשובה:</strong> ${m.a}</div></div>`).join("")
+        : `<div class="muted">אין טעויות פתוחות כרגע — עבודה מעולה!</div>`;
+    }
+    function clearMistakes() { state.mistakes = []; saveState(); renderMistakes(); showToast("רשימת הטעויות נוקתה"); }
+
+    let shopFilter = "הכל";
+    function filterShop(cat, btn) {
+      shopFilter = cat;
+      btn.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderShop();
+    }
+    function renderShop() {
+      const el = document.getElementById("shop-items");
+      const list = shopFilter === "הכל" ? state.shop : state.shop.filter(i => i.cat === shopFilter);
+      el.innerHTML = list.map(i => {
+        const canBuy = state.points >= i.price;
+        return `
+          <div class="shop-item">
+            <div>
+              <div class="shop-item-name">${i.name}</div>
+              <div class="shop-item-cat">${i.cat} • ${i.price} נקודות</div>
+            </div>
+            <button class="btn sm ${canBuy ? '' : 'secondary'}" onclick="buyItem(${i.id})" ${canBuy ? '' : 'disabled'}>
+              ${canBuy ? 'קנה' : 'אין מספיק'} (${i.price})
+            </button>
+          </div>`;
+      }).join("");
+    }
+    function buyItem(id) {
+      const item = state.shop.find(x => x.id === id);
+      if (!item || state.points < item.price) {
+        showToast("אין מספיק נקודות לפריט הזה!");
+        return;
+      }
+      state.points -= item.price;
+      if (item.isSkip) state.skips += 1;
+      saveState(); renderShop();
+      showToast(`קנית: ${item.name}!`);
+    }
+    function addShopItem() {
+      const name = document.getElementById("new-item-name").value.trim();
+      const price = parseInt(document.getElementById("new-item-price").value, 10);
+      const cat = document.getElementById("new-item-cat").value;
+      if (!name || !price || price < 1) { showToast("נא להזין שם ומחיר תקין"); return; }
+      state.shop.push({ id: Date.now(), name, price, cat });
+      state.shop.sort((a, b) => a.price - b.price);
+      document.getElementById("new-item-name").value = "";
+      document.getElementById("new-item-price").value = "";
+      saveState(); renderShop(); showToast("הפריט נוסף לחנות!");
+    }
+
+    function renderSchedule() {
+      const el = document.getElementById("schedule-list");
+      el.innerHTML = state.schedule.length
+        ? state.schedule.map((s, idx) => `<div class="schedule-row"><div><strong>${s.day} (${s.time})</strong> — ${s.subject}</div><button class="btn secondary sm" onclick="removeSchedule(${idx})">✕</button></div>`).join("")
+        : `<div class="muted">עדיין לא הוזנו שעות.</div>`;
+    }
+    function addScheduleRow() {
+      const day = document.getElementById("sched-day").value;
+      const time = document.getElementById("sched-time").value;
+      const subject = document.getElementById("sched-subject").value.trim();
+      if (!subject) { showToast("נא להזין מקצוע או הערה"); return; }
+      state.schedule.push({ day, time, subject });
+      document.getElementById("sched-subject").value = "";
+      saveState(); renderSchedule(); showToast("נוסף למערכת!");
+    }
+    function removeSchedule(idx) { state.schedule.splice(idx, 1); saveState(); renderSchedule(); }
+    function requestNotifications() {
+      if (!("Notification" in window)) { showToast("הדפדפן לא תומך בהתראות"); return; }
+      Notification.requestPermission().then(res => showToast(res === "granted" ? "ההתראות הופעלו!" : "ההתראות לא אושרו"));
+    }
+    function resetAllData() {
+      if (confirm("לאפס את כל הנקודות והנתונים לברירת המחדל?")) {
+        localStorage.removeItem(STORE_KEY); location.reload();
+      }
+    }
+
+    renderStats();
+    renderVideoLessons();
+    renderFlashcard();
+    renderShop();
+    renderMistakes();
+    renderSchedule();
+    updateTimerDisplay();
+  </script>
+</body>
+</html>
